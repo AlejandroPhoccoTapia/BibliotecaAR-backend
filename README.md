@@ -262,9 +262,17 @@ Usar la configuración de pruebas: fuerza SQLite en memoria, archivos temporales
 .\.venv\Scripts\python manage.py makemigrations --check --dry-run --settings=config.test_settings
 ```
 
-Las **51 pruebas pasan** con Python 3.12.14. Cubren QR, PDF imprimible y medida física, publicación, consulta Unity, permisos, CSRF anónimo, sesiones, registro, límites de solicitudes, estudiantes, contratos multipart/PUT/PATCH, ajustes AR y autenticación docente móvil, validación de subidas y limpieza de media con rollback, cascadas y referencias compartidas. `makemigrations --check --dry-run` no detecta cambios de esquema. Usan archivos sintéticos y dibujos; no validan biometría real, AR, modelos 3D reales, cookies entre dominios ni Supabase.
+Las **52 pruebas pasan** con Python 3.12.14. Cubren QR, PDF imprimible y medida física, publicación, consulta Unity, permisos, CSRF anónimo, sesiones, registro, límites de solicitudes, estudiantes, contratos multipart/PUT/PATCH, ajustes AR y autenticación docente móvil, validación de subidas y limpieza de media con rollback, cascadas y referencias compartidas. `makemigrations --check --dry-run` no detecta cambios de esquema. Usan archivos sintéticos y dibujos; no validan biometría real, AR, modelos 3D reales, cookies entre dominios ni Supabase.
 
 Prueba integral: iniciar los tres componentes, crear libro publicado y capítulo con recursos, comprobar JSON/URLs, configurar Unity, escanear en Android y verificar texto/audio/modelo. Despublicar el libro debe producir 404 en la API; el fallback local de Unity puede mostrar demostraciones para códigos conocidos. Probar estudiantes por separado hasta integrar su flujo móvil.
+
+Prueba de carga incremental de la API: scripts/stress_api.py crea una base
+SQLite y archivos temporales, carga libros/capítulos/perfil de ensayo y mide
+consultas de escena y biblioteca con clientes concurrentes. La ejecución,
+tabla de resultados y límites de interpretación están en
+docs/tesis/pruebas-estres-2026-11-27.md. Estos resultados locales no miden
+la capacidad de Render ni de Supabase. El modo remoto del script requiere
+--allow-remote y un QR de ensayo publicado.
 
 ## 11. Problemas conocidos
 

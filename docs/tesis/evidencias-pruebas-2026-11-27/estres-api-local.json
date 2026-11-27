@@ -1,0 +1,154 @@
+{
+  "timestamp_utc": "2026-11-27T21:31:11.134272+00:00",
+  "mode": "local_isolated",
+  "target": "127.0.0.1",
+  "workload": "2 scene GETs : 1 library GET",
+  "duration_per_stage_s": 10,
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 16,
+  "database": "temporary SQLite",
+  "server": "Django threaded local WSGI",
+  "stages": [
+    {
+      "users": 1,
+      "elapsed_s": 10.0,
+      "requests": 4485,
+      "successful": 4485,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 448.4,
+      "p50_ms": 1.89,
+      "p95_ms": 3.24,
+      "p99_ms": 4.06,
+      "max_ms": 28.0,
+      "http_statuses": {
+        "200": 4485
+      },
+      "endpoints": {
+        "library": {
+          "requests": 1495,
+          "successful": 1495,
+          "p95_ms": 3.68
+        },
+        "scene": {
+          "requests": 2990,
+          "successful": 2990,
+          "p95_ms": 2.37
+        }
+      }
+    },
+    {
+      "users": 5,
+      "elapsed_s": 10.01,
+      "requests": 4117,
+      "successful": 4117,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 411.31,
+      "p50_ms": 10.44,
+      "p95_ms": 18.75,
+      "p99_ms": 40.8,
+      "max_ms": 56.4,
+      "http_statuses": {
+        "200": 4117
+      },
+      "endpoints": {
+        "library": {
+          "requests": 1371,
+          "successful": 1371,
+          "p95_ms": 20.17
+        },
+        "scene": {
+          "requests": 2746,
+          "successful": 2746,
+          "p95_ms": 12.52
+        }
+      }
+    },
+    {
+      "users": 10,
+      "elapsed_s": 10.03,
+      "requests": 3802,
+      "successful": 3802,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 379.04,
+      "p50_ms": 21.93,
+      "p95_ms": 43.33,
+      "p99_ms": 72.05,
+      "max_ms": 86.51,
+      "http_statuses": {
+        "200": 3802
+      },
+      "endpoints": {
+        "library": {
+          "requests": 1265,
+          "successful": 1265,
+          "p95_ms": 49.85
+        },
+        "scene": {
+          "requests": 2537,
+          "successful": 2537,
+          "p95_ms": 27.0
+        }
+      }
+    },
+    {
+      "users": 20,
+      "elapsed_s": 10.05,
+      "requests": 3763,
+      "successful": 3763,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 374.5,
+      "p50_ms": 43.91,
+      "p95_ms": 93.98,
+      "p99_ms": 125.37,
+      "max_ms": 541.61,
+      "http_statuses": {
+        "200": 3763
+      },
+      "endpoints": {
+        "library": {
+          "requests": 1251,
+          "successful": 1251,
+          "p95_ms": 118.46
+        },
+        "scene": {
+          "requests": 2512,
+          "successful": 2512,
+          "p95_ms": 81.32
+        }
+      }
+    },
+    {
+      "users": 40,
+      "elapsed_s": 10.06,
+      "requests": 3645,
+      "successful": 3645,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 362.19,
+      "p50_ms": 88.86,
+      "p95_ms": 206.85,
+      "p99_ms": 274.52,
+      "max_ms": 1123.93,
+      "http_statuses": {
+        "200": 3645
+      },
+      "endpoints": {
+        "library": {
+          "requests": 1202,
+          "successful": 1202,
+          "p95_ms": 230.39
+        },
+        "scene": {
+          "requests": 2443,
+          "successful": 2443,
+          "p95_ms": 156.15
+        }
+      }
+    }
+  ]
+}
