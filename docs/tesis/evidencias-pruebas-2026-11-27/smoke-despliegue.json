@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "2026-11-27T21:50:14.112925+00:00",
+  "backend_origin": "https://bibliotecaar-backend.onrender.com",
+  "frontend_origin": "https://biblitoeca-ar-fronted.vercel.app",
+  "frontend": {
+    "status": 200
+  },
+  "auth_me": {
+    "status": 200,
+    "unauthenticated": true
+  },
+  "published_scene": {
+    "status": 200,
+    "qr_matches": true,
+    "has_title": true
+  },
+  "cors_preflight": {
+    "status": 200,
+    "allow_origin": "https://biblitoeca-ar-fronted.vercel.app"
+  },
+  "public_assets": {
+    "qr_image_url": {
+      "present": true,
+      "host": "nuzlyzwwoxzdiyguhwod.supabase.co",
+      "status": 200
+    },
+    "glb_model_url": {
+      "present": true,
+      "host": "nuzlyzwwoxzdiyguhwod.supabase.co",
+      "status": 200
+    },
+    "audio_url": {
+      "present": false
+    },
+    "cover_url": {
+      "present": false
+    }
+  }
+}

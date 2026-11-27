@@ -114,8 +114,12 @@ def request_once(base_url, scene_code, token, endpoint, connection=None):
     }
 
 
-def run_stage(base_url, scene_code, token, users, duration, local_port=None):
+def run_stage(
+    base_url, scene_code, token, users, duration, local_port=None,
+    abort_on_server_error=False,
+):
     start_event = threading.Event()
+    stop_event = threading.Event()
     control = {}
 
     def worker():
@@ -132,12 +136,17 @@ def run_stage(base_url, scene_code, token, users, duration, local_port=None):
         samples = []
         iteration = 0
         try:
-            while time.perf_counter() < control["ends_at"]:
+            while time.perf_counter() < control["ends_at"] and not stop_event.is_set():
                 endpoint = "library" if token and iteration % 3 == 2 else "scene"
                 sample = request_once(
                     base_url, scene_code, token, endpoint, connection=connection
                 )
                 samples.append(sample)
+                if abort_on_server_error and (
+                    sample["status"] == 429
+                    or isinstance(sample["status"], int) and sample["status"] >= 500
+                ):
+                    stop_event.set()
                 if connection and not sample["ok"] and sample["status"] != 200:
                     connection.close()
                 iteration += 1
@@ -153,7 +162,9 @@ def run_stage(base_url, scene_code, token, users, duration, local_port=None):
         start_event.set()
         samples = [sample for future in futures for sample in future.result()]
         elapsed = time.perf_counter() - started
-    return summarize(samples, elapsed)
+    result = summarize(samples, elapsed)
+    result["aborted_early"] = stop_event.is_set()
+    return result
 
 
 def create_local_fixture():
@@ -251,7 +262,7 @@ def run_local(levels, duration):
         connections.close_all()
 
 
-def run_remote(base_url, scene_code, levels, duration):
+def run_remote(base_url, scene_code, levels, duration, stop_p95_ms, stop_error_pct):
     base_url = base_url.rstrip("/")
     target = urlsplit(base_url)
     if (
@@ -263,14 +274,27 @@ def run_remote(base_url, scene_code, levels, duration):
     if not smoke["ok"]:
         raise RuntimeError(f"Remote smoke request failed: {smoke['status']}")
     stages = []
+    stop_reason = None
     for users in levels:
-        result = run_stage(base_url, scene_code, None, users, duration)
+        result = run_stage(
+            base_url, scene_code, None, users, duration,
+            abort_on_server_error=True,
+        )
         stages.append({"users": users, **result})
         print(
             f"{users:>3} users | {result['requests_per_s']:>7} req/s | "
             f"p95 {result['p95_ms']:>8} ms | errors {result['errors']}"
         )
-    return stages
+        if result["aborted_early"]:
+            stop_reason = "HTTP 429 or server error during stage"
+        elif result["error_pct"] > stop_error_pct:
+            stop_reason = f"Error rate exceeded {stop_error_pct}%"
+        elif result["p95_ms"] > stop_p95_ms:
+            stop_reason = f"p95 latency exceeded {stop_p95_ms} ms"
+        if stop_reason:
+            print(f"Stopped ramp: {stop_reason}")
+            break
+    return stages, stop_reason
 
 
 def main():
@@ -281,6 +305,14 @@ def main():
     parser.add_argument("--base-url", help="HTTPS origin for a remote read-only test.")
     parser.add_argument("--qr-code", help="Published scene QR code for remote mode.")
     parser.add_argument(
+        "--stop-p95-ms", type=float, default=1000,
+        help="Stop the remote ramp after a stage exceeds this p95 latency (default: 1000 ms).",
+    )
+    parser.add_argument(
+        "--stop-error-pct", type=float, default=1,
+        help="Stop the remote ramp after a stage exceeds this error rate (default: 1%%).",
+    )
+    parser.add_argument(
         "--allow-remote",
         action="store_true",
         help="Explicitly permit load against a remote service.",
@@ -288,6 +320,8 @@ def main():
     args = parser.parse_args()
     if args.duration < 1 or args.duration > 120:
         parser.error("--duration must be between 1 and 120 seconds.")
+    if args.stop_p95_ms <= 0 or not 0 <= args.stop_error_pct <= 100:
+        parser.error("Remote stop thresholds must be positive and error percent at most 100.")
     if args.base_url and (not args.allow_remote or not args.qr_code):
         parser.error("Remote mode requires --allow-remote and --qr-code.")
     if not args.base_url and (args.allow_remote or args.qr_code):
@@ -306,8 +340,14 @@ def main():
         "server": "remote deployment" if args.base_url else "Django threaded local WSGI",
     }
     if args.base_url:
-        result["stages"] = run_remote(
-            args.base_url, args.qr_code, args.users, args.duration
+        result["stop_conditions"] = {
+            "p95_ms": args.stop_p95_ms,
+            "error_pct": args.stop_error_pct,
+            "immediate_on_http_429_or_5xx": True,
+        }
+        result["stages"], result["stop_reason"] = run_remote(
+            args.base_url, args.qr_code, args.users, args.duration,
+            args.stop_p95_ms, args.stop_error_pct,
         )
     else:
         with tempfile.TemporaryDirectory(prefix="bibliotecaar-load-") as directory:

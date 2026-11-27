@@ -266,13 +266,17 @@ Las **52 pruebas pasan** con Python 3.12.14. Cubren QR, PDF imprimible y medida 
 
 Prueba integral: iniciar los tres componentes, crear libro publicado y capítulo con recursos, comprobar JSON/URLs, configurar Unity, escanear en Android y verificar texto/audio/modelo. Despublicar el libro debe producir 404 en la API; el fallback local de Unity puede mostrar demostraciones para códigos conocidos. Probar estudiantes por separado hasta integrar su flujo móvil.
 
-Prueba de carga incremental de la API: scripts/stress_api.py crea una base
-SQLite y archivos temporales, carga libros/capítulos/perfil de ensayo y mide
-consultas de escena y biblioteca con clientes concurrentes. La ejecución,
-tabla de resultados y límites de interpretación están en
-docs/tesis/pruebas-estres-2026-11-27.md. Estos resultados locales no miden
-la capacidad de Render ni de Supabase. El modo remoto del script requiere
---allow-remote y un QR de ensayo publicado.
+Prueba de carga incremental de la API: `scripts/stress_api.py` crea una base
+SQLite temporal para el ensayo local de escenas y biblioteca. El método y los
+resultados locales están en
+[pruebas-estres-2026-11-27.md](docs/tesis/pruebas-estres-2026-11-27.md).
+También se evaluó una consulta pública de capítulo en el despliegue real,
+con tres rampas de carga y parada por latencia: los resultados, la figura y
+el texto para el artículo están en
+[pruebas-estres-despliegue-2026-11-27.md](docs/tesis/pruebas-estres-despliegue-2026-11-27.md).
+`scripts/smoke_deployed.py` verifica frontend, API, CORS y URLs públicas de
+recursos. El modo remoto requiere `--allow-remote` y un QR de ensayo publicado;
+no prueba la biblioteca autenticada ni descargas de multimedia bajo carga.
 
 ## 11. Problemas conocidos
 

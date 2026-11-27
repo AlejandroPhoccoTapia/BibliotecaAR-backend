@@ -46,9 +46,10 @@ La interpretación se limita a este equipo, al servidor de desarrollo WSGI y
 a SQLite. La documentación de Django advierte que su servidor local no está
 diseñado para producción
 (https://docs.djangoproject.com/en/6.0/ref/django-admin/#runserver).
-Una prueba con Render y Supabase, varias
-repeticiones por nivel y descarga de GLB/audio queda pendiente antes de
-afirmar capacidad o latencia del sistema desplegado.
+La prueba posterior del despliegue en Render, con tres repeticiones por nivel,
+se documenta en [pruebas-estres-despliegue-2026-11-27.md](pruebas-estres-despliegue-2026-11-27.md).
+La descarga de GLB/audio bajo carga y las operaciones autenticadas siguen
+fuera de ambas mediciones.
 
 ## Texto sugerido para el artículo
 
@@ -82,10 +83,11 @@ Desde la raíz de BibliotecaAR-backend, con las dependencias instaladas:
 La evidencia bruta está en
 docs/tesis/evidencias-pruebas-2026-11-27/estres-api-local.json.
 
-El script también admite una prueba **solo de lectura de una escena
+El script también ejecuta la prueba **solo de lectura de una escena
 publicada** contra una URL HTTPS externa. Exige --allow-remote y un QR
-válido; usarla únicamente sobre un entorno cuya carga se pueda controlar:
+válido; interrumpe la rampa después de superar el umbral p95 o de errores,
+y durante una etapa si aparece HTTP 429/5xx:
 
 ~~~powershell
-.\.venv\Scripts\python.exe scripts\stress_api.py --base-url https://SERVICIO-EJEMPLO.onrender.com --qr-code CODIGO-DE-ENSAYO --allow-remote --users 1,5,10 --duration 10 --output resultado-remoto.json
+.\.venv\Scripts\python.exe scripts\stress_api.py --base-url https://SERVICIO-EJEMPLO.onrender.com --qr-code CODIGO-DE-ENSAYO --allow-remote --users 1,5,10 --duration 10 --stop-p95-ms 1000 --stop-error-pct 1 --output resultado-remoto.json
 ~~~

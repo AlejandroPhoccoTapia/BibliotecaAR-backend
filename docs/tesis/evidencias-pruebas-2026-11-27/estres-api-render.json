@@ -1,0 +1,140 @@
+{
+  "timestamp_utc": "2026-11-27T21:43:29.499423+00:00",
+  "mode": "remote",
+  "target": "https://bibliotecaar-backend.onrender.com",
+  "workload": "scene GET only",
+  "duration_per_stage_s": 20,
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu_count": 16,
+  "database": "remote deployment",
+  "server": "remote deployment",
+  "stop_conditions": {
+    "p95_ms": 1000.0,
+    "error_pct": 1.0,
+    "immediate_on_http_429_or_5xx": true
+  },
+  "stages": [
+    {
+      "users": 1,
+      "elapsed_s": 20.06,
+      "requests": 77,
+      "successful": 77,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 3.84,
+      "p50_ms": 253.89,
+      "p95_ms": 289.38,
+      "p99_ms": 430.01,
+      "max_ms": 430.01,
+      "http_statuses": {
+        "200": 77
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 77,
+          "successful": 77,
+          "p95_ms": 289.38
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 2,
+      "elapsed_s": 20.21,
+      "requests": 155,
+      "successful": 155,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 7.67,
+      "p50_ms": 254.41,
+      "p95_ms": 279.43,
+      "p99_ms": 453.26,
+      "max_ms": 539.61,
+      "http_statuses": {
+        "200": 155
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 155,
+          "successful": 155,
+          "p95_ms": 279.43
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 5,
+      "elapsed_s": 20.26,
+      "requests": 325,
+      "successful": 325,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 16.04,
+      "p50_ms": 303.84,
+      "p95_ms": 320.87,
+      "p99_ms": 470.08,
+      "max_ms": 621.27,
+      "http_statuses": {
+        "200": 325
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 325,
+          "successful": 325,
+          "p95_ms": 320.87
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 10,
+      "elapsed_s": 20.57,
+      "requests": 324,
+      "successful": 324,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 15.75,
+      "p50_ms": 607.01,
+      "p95_ms": 805.08,
+      "p99_ms": 1000.12,
+      "max_ms": 1009.98,
+      "http_statuses": {
+        "200": 324
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 324,
+          "successful": 324,
+          "p95_ms": 805.08
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 20,
+      "elapsed_s": 21.18,
+      "requests": 337,
+      "successful": 337,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 15.91,
+      "p50_ms": 1224.66,
+      "p95_ms": 1289.16,
+      "p99_ms": 1506.41,
+      "max_ms": 1643.38,
+      "http_statuses": {
+        "200": 337
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 337,
+          "successful": 337,
+          "p95_ms": 1289.16
+        }
+      },
+      "aborted_early": false
+    }
+  ],
+  "stop_reason": "p95 latency exceeded 1000.0 ms"
+}
