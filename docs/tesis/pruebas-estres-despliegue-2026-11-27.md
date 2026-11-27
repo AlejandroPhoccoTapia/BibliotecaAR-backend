@@ -41,6 +41,12 @@ Las 13 etapas sumaron **3340 solicitudes, todas con HTTP 200 y JSON esperado**. 
 
 **Figura sugerida:** Comportamiento de la consulta de capítulos ante el aumento de clientes simultáneos en el entorno desplegado. Los puntos muestran la mediana de tres ejecuciones y las barras, el mínimo y máximo observados. La línea discontinua indica el criterio operativo p95 = 1000 ms establecido para el ensayo. Fuente: elaboración propia.
 
+La figura tiene un formato sobrio de **176 × 73 mm** para ocupar el ancho de
+las dos columnas del artículo. Usar el [PNG a 600 ppp](evidencias-pruebas-2026-11-27/figura-carga-api-desplegada.png)
+en Word o el [PDF vectorial](evidencias-pruebas-2026-11-27/figura-carga-api-desplegada.pdf)
+si el editor permite gráficos PDF. El pie de figura va debajo de la imagen;
+no añadir un título grande dentro de ella.
+
 Archivos brutos: [ejecución 1](evidencias-pruebas-2026-11-27/estres-api-render.json), [ejecución 2](evidencias-pruebas-2026-11-27/estres-api-render-rep2.json) y [ejecución 3](evidencias-pruebas-2026-11-27/estres-api-render-rep3.json).
 
 ## Interpretación y límites
@@ -69,7 +75,9 @@ La prueba en el entorno desplegado confirmó que la consulta de capítulos respo
 
 ## Reproducción
 
-Desde la raíz de `BibliotecaAR-backend`, con Python 3.12 y dependencias instaladas:
+Desde la raíz de `BibliotecaAR-backend`, con Python 3.12 y dependencias instaladas.
+Para regenerar la figura, instalar también
+`python -m pip install -r scripts/requirements-figures.txt`:
 
 ```powershell
 python scripts/smoke_deployed.py --base-url https://bibliotecaar-backend.onrender.com --frontend-url https://biblitoeca-ar-fronted.vercel.app --qr-code CODIGO_DE_UN_CAPITULO_PUBLICADO --output docs/tesis/evidencias-pruebas-2026-11-27/smoke-despliegue.json

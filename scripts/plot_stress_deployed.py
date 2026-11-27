@@ -1,10 +1,16 @@
-"""Draw a PNG figure from three deployed load-test runs."""
+"""Generate a compact, print-friendly load-test figure for a two-column article.
+
+Requires reportlab and pypdfium2. The PDF is vector; the PNG is 600 dpi.
+"""
 
 import json
 import statistics
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import pypdfium2 as pdfium
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/tesis/evidencias-pruebas-2026-11-27"
@@ -16,70 +22,114 @@ RUNS = [
         "estres-api-render-rep3.json",
     )
 ]
-OUTPUT = EVIDENCE / "figura-carga-api-desplegada.png"
+PDF = EVIDENCE / "figura-carga-api-desplegada.pdf"
+PNG = EVIDENCE / "figura-carga-api-desplegada.png"
+WIDTH, HEIGHT = 176 * mm, 73 * mm
+FONT = "Times-Roman"
+FONT_BOLD = "Times-Bold"
+LEVELS = (1, 5, 10, 20)
 
 
-def font(size, bold=False):
-    name = "segoeuib.ttf" if bold else "segoeui.ttf"
-    path = Path("C:/Windows/Fonts") / name
-    if path.exists():
-        return ImageFont.truetype(str(path), size)
-    fallback = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    return ImageFont.truetype(fallback, size)
+def values(users, key):
+    return [
+        next(stage[key] for stage in run["stages"] if stage["users"] == users)
+        for run in RUNS
+    ]
 
 
-def centered(draw, x, y, value, face, fill):
-    width = draw.textbbox((0, 0), value, font=face)[2]
-    draw.text((x - width / 2, y), value, font=face, fill=fill)
+def draw_panel(pdf, left, panel_width, title, key, ymax, yticks, threshold=None):
+    x0 = left + 34
+    x1 = left + panel_width - 11
+    y0 = 36
+    y1 = HEIGHT - 26
+    pdf.setFillColor(colors.black)
+    pdf.setFont(FONT_BOLD, 9)
+    pdf.drawCentredString(left + panel_width / 2, HEIGHT - 14, title)
 
+    pdf.setFont(FONT, 7.3)
+    for tick in yticks:
+        y = y0 + tick / ymax * (y1 - y0)
+        pdf.setStrokeColor(colors.Color(0.86, 0.86, 0.86))
+        pdf.setLineWidth(0.45)
+        pdf.line(x0, y, x1, y)
+        pdf.setFillColor(colors.black)
+        pdf.drawRightString(x0 - 5, y - 2.5, str(tick))
 
-def panel(draw, bounds, title, ylabel, key, ymax, ticks, color, threshold=None):
-    left, top, right, bottom = bounds
-    draw.rounded_rectangle(bounds, radius=18, fill="white", outline="#d9e2e8", width=2)
-    draw.text((left + 30, top + 23), title, font=font(27, True), fill="#152d3b")
-    draw.text((left + 30, top + 60), ylabel, font=font(19), fill="#526977")
-    x0, y0, x1, y1 = left + 78, top + 105, right - 30, bottom - 72
-    for tick in ticks:
-        y = y1 - tick / ymax * (y1 - y0)
-        draw.line((x0, y, x1, y), fill="#e6ecef", width=2)
-        label = str(tick)
-        width = draw.textbbox((0, 0), label, font=font(17))[2]
-        draw.text((x0 - 13 - width, y - 10), label, font=font(17), fill="#526977")
+    pdf.setStrokeColor(colors.black)
+    pdf.setLineWidth(0.8)
+    pdf.line(x0, y0, x1, y0)
+    pdf.line(x0, y0, x0, y1)
+
     if threshold is not None:
-        y = y1 - threshold / ymax * (y1 - y0)
-        for x in range(x0, x1, 18):
-            draw.line((x, y, min(x + 10, x1), y), fill="#ce683b", width=3)
-        draw.text((x1 - 167, y - 29), "Umbral: 1000 ms", font=font(17), fill="#a94e27")
+        y = y0 + threshold / ymax * (y1 - y0)
+        pdf.setStrokeColor(colors.Color(0.45, 0.45, 0.45))
+        pdf.setLineWidth(0.75)
+        pdf.setDash(3, 2)
+        pdf.line(x0, y, x1, y)
+        pdf.setDash()
+        pdf.setFillColor(colors.Color(0.35, 0.35, 0.35))
+        pdf.setFont(FONT, 7.2)
+        pdf.drawRightString(x1 - 2, y + 3, "1000 ms")
 
     points = []
-    for users in (1, 5, 10, 20):
-        values = [
-            next(stage[key] for stage in run["stages"] if stage["users"] == users)
-            for run in RUNS
-        ]
+    for users in LEVELS:
+        observations = values(users, key)
         x = x0 + (users - 1) / 19 * (x1 - x0)
-        median = statistics.median(values)
-        y = y1 - median / ymax * (y1 - y0)
-        low = y1 - min(values) / ymax * (y1 - y0)
-        high = y1 - max(values) / ymax * (y1 - y0)
+        median = statistics.median(observations)
+        y = y0 + median / ymax * (y1 - y0)
+        low = y0 + min(observations) / ymax * (y1 - y0)
+        high = y0 + max(observations) / ymax * (y1 - y0)
         points.append((x, y))
-        draw.line((x, low, x, high), fill=color, width=3)
-        draw.line((x - 9, low, x + 9, low), fill=color, width=3)
-        draw.line((x - 9, high, x + 9, high), fill=color, width=3)
-        centered(draw, x, y1 + 17, str(users), font(18), "#526977")
-        centered(draw, x, y - 34 if key == "p95_ms" else y + 13, f"{median:.0f}", font(19, True), color)
-    draw.line(points, fill=color, width=5, joint="curve")
+        pdf.setStrokeColor(colors.black)
+        pdf.setLineWidth(0.7)
+        pdf.line(x, low, x, high)
+        pdf.line(x - 2.5, low, x + 2.5, low)
+        pdf.line(x - 2.5, high, x + 2.5, high)
+        pdf.setFont(FONT, 7.5)
+        pdf.setFillColor(colors.black)
+        pdf.drawCentredString(x, y0 - 12, str(users))
+
+    pdf.setStrokeColor(colors.black)
+    pdf.setLineWidth(1.15)
+    path = pdf.beginPath()
+    path.moveTo(*points[0])
+    for point in points[1:]:
+        path.lineTo(*point)
+    pdf.drawPath(path)
     for x, y in points:
-        draw.ellipse((x - 7, y - 7, x + 7, y + 7), fill=color, outline="white", width=2)
-    centered(draw, (x0 + x1) / 2, bottom - 35, "Clientes simultáneos", font(18), "#526977")
+        pdf.setFillColor(colors.white)
+        pdf.circle(x, y, 2.5, stroke=1, fill=1)
+
+    pdf.setFillColor(colors.black)
+    pdf.setFont(FONT, 7.6)
+    pdf.drawCentredString(left + panel_width / 2, 11, "Clientes simultáneos")
 
 
-canvas = Image.new("RGB", (1700, 825), "#f6f9fa")
-draw = ImageDraw.Draw(canvas)
-draw.text((65, 40), "Prueba de carga en el sistema desplegado", font=font(38, True), fill="#152d3b")
-draw.text((65, 94), "Mediana de tres ejecuciones; las barras indican el mínimo y el máximo", font=font(22), fill="#526977")
-panel(draw, (65, 155, 830, 745), "Caudal observado", "Solicitudes correctas por segundo", "requests_per_s", 20, (0, 5, 10, 15, 20), "#087d82")
-panel(draw, (865, 155, 1635, 745), "Tiempo de respuesta", "Latencia p95 (ms)", "p95_ms", 2000, (0, 500, 1000, 1500, 2000), "#254f91", threshold=1000)
-draw.text((65, 773), "GET /api/unity/scenes/<qr>/ · 20 s por nivel · 0 errores en 3340 consultas", font=font(20), fill="#526977")
-canvas.save(OUTPUT, dpi=(300, 300))
-print(OUTPUT)
+def main():
+    PDF.parent.mkdir(parents=True, exist_ok=True)
+    pdf = canvas.Canvas(str(PDF), pagesize=(WIDTH, HEIGHT), pageCompression=1)
+    pdf.setTitle("Prueba de carga de la consulta de capítulos")
+    margin = 7 * mm
+    gap = 6 * mm
+    panel_width = (WIDTH - 2 * margin - gap) / 2
+    draw_panel(
+        pdf, margin, panel_width, "(a) Caudal (consultas/s)",
+        "requests_per_s", 20, (0, 5, 10, 15, 20),
+    )
+    draw_panel(
+        pdf, margin + panel_width + gap, panel_width,
+        "(b) Latencia p95 (ms)", "p95_ms", 2000,
+        (0, 500, 1000, 1500, 2000), threshold=1000,
+    )
+    pdf.showPage()
+    pdf.save()
+
+    document = pdfium.PdfDocument(str(PDF))
+    image = document[0].render(scale=600 / 72).to_pil()
+    image.save(PNG, dpi=(600, 600), optimize=True)
+    print(PDF)
+    print(PNG)
+
+
+if __name__ == "__main__":
+    main()
