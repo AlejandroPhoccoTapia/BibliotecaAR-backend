@@ -1,0 +1,69 @@
+{
+  "timestamp_utc": "2026-12-03T19:09:24.348767+00:00",
+  "mode": "remote",
+  "target": "https://bibliotecaar-backend.onrender.com",
+  "workload": "scene GET only",
+  "duration_per_stage_s": 10,
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 16,
+  "database": "remote deployment",
+  "server": "remote deployment",
+  "stop_conditions": {
+    "p95_ms": 100000.0,
+    "error_pct": 0.0,
+    "immediate_on_http_429_or_5xx": true
+  },
+  "stages": [
+    {
+      "users": 125,
+      "elapsed_s": 17.08,
+      "requests": 287,
+      "successful": 287,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 16.8,
+      "p50_ms": 7042.98,
+      "p95_ms": 7606.04,
+      "p99_ms": 7890.08,
+      "max_ms": 8055.68,
+      "http_statuses": {
+        "200": 287
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 287,
+          "successful": 287,
+          "p95_ms": 7606.04
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 150,
+      "elapsed_s": 18.07,
+      "requests": 329,
+      "successful": 139,
+      "errors": 190,
+      "error_pct": 57.75,
+      "requests_per_s": 18.2,
+      "p50_ms": 8002.12,
+      "p95_ms": 8123.79,
+      "p99_ms": 8174.17,
+      "max_ms": 8174.97,
+      "http_statuses": {
+        "200": 139,
+        "TimeoutError": 190
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 329,
+          "successful": 139,
+          "p95_ms": 8123.79
+        }
+      },
+      "aborted_early": false
+    }
+  ],
+  "stop_reason": "Error rate exceeded 0.0%"
+}

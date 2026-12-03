@@ -1,5 +1,7 @@
 # Prueba de estrés incremental del despliegue (3 de diciembre de 2026)
 
+Esta primera rampa terminó por el criterio de latencia, sin solicitudes fallidas. La [continuación hasta la primera solicitud fallida](prueba-estres-hasta-fallo-2026-12-03.md) documenta el ensayo de 20 a 150 clientes y sus timeouts.
+
 ## Objetivo y alcance
 
 Se midió la consulta pública `GET /api/unity/scenes/<qr>/` del backend desplegado en Render. La aplicación móvil usa esta ruta para obtener un capítulo después de leer su QR. La prueba buscó el primer nivel de concurrencia en el que la latencia dejara de cumplir el criterio operativo del ensayo. No se realizaron escrituras ni se descargaron archivos multimedia.

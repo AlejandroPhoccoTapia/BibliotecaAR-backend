@@ -26,6 +26,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+MAX_VIRTUAL_USERS = 200
 
 
 def parse_users(value):
@@ -33,8 +34,10 @@ def parse_users(value):
         levels = [int(item.strip()) for item in value.split(",")]
     except ValueError as exc:
         raise argparse.ArgumentTypeError("Use comma-separated integers.") from exc
-    if not levels or any(level < 1 or level > 100 for level in levels):
-        raise argparse.ArgumentTypeError("User levels must be between 1 and 100.")
+    if not levels or any(level < 1 or level > MAX_VIRTUAL_USERS for level in levels):
+        raise argparse.ArgumentTypeError(
+            f"User levels must be between 1 and {MAX_VIRTUAL_USERS}."
+        )
     return levels
 
 
