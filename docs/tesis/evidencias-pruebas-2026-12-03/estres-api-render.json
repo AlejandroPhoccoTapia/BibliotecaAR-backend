@@ -1,0 +1,116 @@
+{
+  "timestamp_utc": "2026-12-03T19:00:58.940884+00:00",
+  "mode": "remote",
+  "target": "https://bibliotecaar-backend.onrender.com",
+  "workload": "scene GET only",
+  "duration_per_stage_s": 15,
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu_count": 16,
+  "database": "remote deployment",
+  "server": "remote deployment",
+  "stop_conditions": {
+    "p95_ms": 1000.0,
+    "error_pct": 1.0,
+    "immediate_on_http_429_or_5xx": true
+  },
+  "stages": [
+    {
+      "users": 1,
+      "elapsed_s": 15.05,
+      "requests": 59,
+      "successful": 59,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 3.92,
+      "p50_ms": 246.3,
+      "p95_ms": 280.29,
+      "p99_ms": 561.18,
+      "max_ms": 561.18,
+      "http_statuses": {
+        "200": 59
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 59,
+          "successful": 59,
+          "p95_ms": 280.29
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 5,
+      "elapsed_s": 15.26,
+      "requests": 263,
+      "successful": 263,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 17.24,
+      "p50_ms": 277.63,
+      "p95_ms": 379.08,
+      "p99_ms": 545.65,
+      "max_ms": 575.07,
+      "http_statuses": {
+        "200": 263
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 263,
+          "successful": 263,
+          "p95_ms": 379.08
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 10,
+      "elapsed_s": 15.52,
+      "requests": 272,
+      "successful": 272,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 17.53,
+      "p50_ms": 555.8,
+      "p95_ms": 634.23,
+      "p99_ms": 790.91,
+      "max_ms": 853.78,
+      "http_statuses": {
+        "200": 272
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 272,
+          "successful": 272,
+          "p95_ms": 634.23
+        }
+      },
+      "aborted_early": false
+    },
+    {
+      "users": 15,
+      "elapsed_s": 15.78,
+      "requests": 259,
+      "successful": 259,
+      "errors": 0,
+      "error_pct": 0.0,
+      "requests_per_s": 16.41,
+      "p50_ms": 830.4,
+      "p95_ms": 1607.35,
+      "p99_ms": 1620.57,
+      "max_ms": 1633.28,
+      "http_statuses": {
+        "200": 259
+      },
+      "endpoints": {
+        "scene": {
+          "requests": 259,
+          "successful": 259,
+          "p95_ms": 1607.35
+        }
+      },
+      "aborted_early": false
+    }
+  ],
+  "stop_reason": "p95 latency exceeded 1000.0 ms"
+}
